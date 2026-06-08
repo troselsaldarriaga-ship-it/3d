@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrintQuote 3D — Cotizador</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --amber: #F59E0B;
+    --amber-dim: #92400E;
+    --amber-glow: rgba(245,158,11,0.15);
+    --bg-void: #0A0A0B;
+    --bg-card: #111114;
+    --bg-elevated: #18181D;
+    --border: rgba(245,158,11,0.2);
+    --border-dim: rgba(255,255,255,0.06);
+    --text-primary: #F0EDE8;
+    --text-secondary: #8B8880;
+    --text-muted: #4A4845;
+    --green: #10B981;
+    --red: #EF4444;
+    --blue: #60A5FA;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-void);
+    color: var(--text-primary);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245,158,11,0.08) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  }
+
+  .font-display { font-family: 'Rajdhani', sans-serif; }
+  .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg-void); }
+  ::-webkit-scrollbar-thumb { background: var(--amber-dim); border-radius: 2px; }
+
+  /* CARD */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+    opacity: 0.4;
+  }
+
+  /* INPUTS */
+  .input-field {
+    width: 100%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-dim);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input-field:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(245,158,11,0.1);
+  }
+  .input-field::placeholder { color: var(--text-muted); }
+  select.input-field option { background: #1a1a20; color: var(--text-primary); }
+
+  label {
+    display: block;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--amber) 0%, #D97706 100%);
+    color: #0A0A0B;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover::after { opacity: 1; }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 25px rgba(245,158,11,0.35); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--amber);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover {
+    background: var(--amber-glow);
+    border-color: var(--amber);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid var(--border-dim);
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.2); }
+
+  .btn-danger {
+    background: rgba(239,68,68,0.1);
+    color: var(--red);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-danger:hover { background: rgba(239,68,68,0.2); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 460px;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.25s;
+    box-shadow: 0 0 60px rgba(245,158,11,0.1);
+  }
+  .modal-overlay.open .modal-box { transform: translateY(0) scale(1); }
+
+  /* RESULT */
+  .result-price {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: clamp(42px, 10vw, 72px);
+    line-height: 1;
+    background: linear-gradient(135deg, #FDE68A, var(--amber), #D97706);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+  }
+
+  /* ALCANCÍA PANEL */
+  .alcancia-panel {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    width: 320px;
+    z-index: 90;
+    transform: translateX(calc(100% + 30px));
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .alcancia-panel.open { transform: translateX(0); }
+
+  .alcancia-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, var(--amber), #D97706);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 95;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(245,158,11,0.4);
+  }
+  .alcancia-btn:hover { transform: scale(1.1); box-shadow: 0 6px 30px rgba(245,158,11,0.5); }
+
+  /* PROGRESS BAR */
+  .progress-track {
+    background: var(--bg-elevated);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--amber-dim), var(--amber));
+    transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* BREAKDOWN CARD */
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-dim);
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+
+  /* HEADER ACCENT */
+  .header-corner {
+    position: absolute;
+    top: 0; right: 0;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle at top right, rgba(245,158,11,0.12), transparent 70%);
+    pointer-events: none;
+  }
+
+  /* SECTION HEADER */
+  .section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber);
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.2);
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 14px;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: var(--bg-elevated);
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    z-index: 200;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--amber-glow);
+    border: 1px solid rgba(245,158,11,0.3);
+    color: var(--amber);
+  }
+
+  /* ANIMATE IN */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-up { animation: slideUp 0.4s ease forwards; }
+
+  @keyframes pulse-border {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(245,158,11,0); }
+  }
+  .pulse { animation: pulse-border 2s infinite; }
+
+  /* FILAMENT TAG */
+  .filament-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-dim);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    transition: border-color 0.2s;
+  }
+  .filament-item:hover { border-color: var(--border); }
+
+  /* HIDDEN */
+  .hidden { display: none !important; }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .alcancia-panel { width: calc(100vw - 40px); }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HEADER -->
+<header class="relative px-4 pt-10 pb-8 text-center overflow-hidden">
+  <div class="header-corner"></div>
+  <div class="inline-flex items-center gap-3 mb-3">
+    <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+      <polygon points="18,2 34,11 34,25 18,34 2,25 2,11" stroke="#F59E0B" stroke-width="1.5" fill="rgba(245,158,11,0.07)"/>
+      <polygon points="18,8 28,13.5 28,22.5 18,28 8,22.5 8,13.5" stroke="#F59E0B" stroke-width="1" fill="rgba(245,158,11,0.12)"/>
+      <circle cx="18" cy="18" r="4" fill="#F59E0B"/>
+    </svg>
+    <h1 class="font-display font-700 text-3xl tracking-wider" style="color: var(--text-primary); font-size: 32px; font-weight: 700;">PRINT<span style="color:var(--amber)">QUOTE</span> 3D</h1>
+  </div>
+  <p class="text-sm" style="color: var(--text-muted); font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em;">Calculadora de Cotizaciones · Pereira, Colombia</p>
+</header>
+
+<!-- MAIN -->
+<main class="max-w-2xl mx-auto px-4 pb-32 space-y-6">
+
+  <!-- FILAMENTOS CONFIG -->
+  <div class="card p-5">
+    <div class="section-tag">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="6" cy="6" r="2" fill="currentColor"/></svg>
+      Filamentos
+    </div>
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-display font-bold text-lg" style="letter-spacing:0.05em">Biblioteca de Filamentos</h2>
+      <button class="btn-secondary" onclick="openFilamentModal()">+ Agregar</button>
+    </div>
+    <div id="filament-list">
+      <p class="text-sm text-center py-4" style="color:var(--text-muted); font-family:'JetBrains Mono', monospace;" id="no-filaments-msg">Sin filamentos registrados</p>
+    </div>
+  </div>
+
+  <!-- COTIZACIÓN FORM -->
+  <div class="card p-5">
+    <div class="section-tag">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="10" height="10" rx="2"/><line x1="4" y1="4" x2="8" y2="4"/><line x1="4" y1="6" x2="8" y2="6"/><line x1="4" y1="8" x2="6" y2="8"/></svg>
+      Cotización
+    </div>
+    <h2 class="font-display font-bold text-lg mb-5" style="letter-spacing:0.05em">Nueva Cotización</h2>
+
+    <!-- Filamento Select -->
+    <div class="mb-4">
+      <label>Filamento</label>
+      <select class="input-field" id="sel-filament">
+        <option value="">— Selecciona un filamento —</option>
+      </select>
+    </div>
+
+    <!-- Gramos -->
+    <div class="mb-4">
+      <label>Filamento usado (gramos)</label>
+      <input type="number" class="input-field" id="inp-grams" placeholder="0" min="0" step="0.1">
+    </div>
+
+    <!-- Tiempo -->
+    <div class="mb-4">
+      <label>Tiempo de impresión</label>
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <input type="number" class="input-field" id="inp-hours" placeholder="Hh" min="0">
+          <span class="text-xs mt-1 block text-center" style="color:var(--text-muted); font-family:'JetBrains Mono', monospace;">HORAS</span>
+        </div>
+        <div>
+          <input type="number" class="input-field" id="inp-minutes" placeholder="Mm" min="0" max="59">
+          <span class="text-xs mt-1 block text-center" style="color:var(--text-muted); font-family:'JetBrains Mono', monospace;">MINUTOS</span>
+        </div>
+        <div>
+          <input type="number" class="input-field" id="inp-seconds" placeholder="Ss" min="0" max="59">
+          <span class="text-xs mt-1 block text-center" style="color:var(--text-muted); font-family:'JetBrains Mono', monospace;">SEGUNDOS</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Otros gastos -->
+    <div class="mb-6">
+      <label>Otros Gastos (opcional)</label>
+      <input type="number" class="input-field" id="inp-extras" placeholder="$ COP" min="0">
+      <p class="text-xs mt-1" style="color:var(--text-muted)">Tornillos, imanes, empaque, etc.</p>
+    </div>
+
+    <!-- BOTONES ACCIÓN -->
+    <button class="btn-primary pulse mb-3" onclick="calculate()">
+      <span style="display:flex; align-items:center; justify-content:center; gap:8px;">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm0 14a6 6 0 110-12 6 6 0 010 12zm1-9H9v2H7v2h2v2h2v-2h2V9h-2V7z"/></svg>
+        VER PRECIO
+      </span>
+    </button>
+    <button class="btn-secondary w-full" onclick="toggleBreakdown()">Ver Desglose de Costos ▾</button>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="card p-5 hidden animate-up" id="result-section">
+    <div class="section-tag">
+      <svg width="12" height="12" fill="var(--amber)" viewBox="0 0 12 12"><path d="M6 1l1.5 3 3.3.5-2.4 2.3.6 3.2L6 8.5l-3 1.5.6-3.2L1.2 4.5l3.3-.5z"/></svg>
+      Precio de Venta
+    </div>
+
+    <!-- PRECIO SUGERIDO -->
+    <div class="text-center py-4">
+      <p class="text-xs mb-1" style="color:var(--text-muted); font-family:'JetBrains Mono', monospace; letter-spacing:0.1em;">PRECIO SUGERIDO</p>
+      <div class="result-price" id="result-final-price">$0</div>
+      <p class="mt-1 text-xs" style="color:var(--text-muted); font-family:'JetBrains Mono', monospace;">precio calculado automáticamente</p>
+    </div>
+
+    <!-- PRECIO REAL DE VENTA -->
+    <div id="real-price-section" style="background: var(--bg-elevated); border-radius: 10px; padding: 14px 16px; border: 1px solid var(--border-dim); margin-bottom: 14px;">
+      <!-- Estado: mostrar precio real (modo display) -->
+      <div id="real-price-display">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div>
+            <p class="text-xs" style="color:var(--text-muted); font-family:'JetBrains Mono',monospace; letter-spacing:0.08em; margin-bottom:3px;">PRECIO REAL DE VENTA</p>
+            <div id="real-price-value" style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:26px; color:var(--text-primary);">—</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <div id="real-profit-badge" class="hidden" style="font-family:'JetBrains Mono',monospace; font-size:12px; padding:4px 10px; border-radius:6px; white-space:nowrap;"></div>
+            <button class="btn-secondary" style="font-size:12px; padding:7px 14px;" onclick="openRealPriceEdit()">
+              ✎ Editar precio
+            </button>
+          </div>
+        </div>
+        <div id="real-price-diff-note" class="hidden mt-2" style="font-size:12px; font-family:'JetBrains Mono',monospace; color:var(--text-muted); padding-top:8px; border-top:1px solid var(--border-dim);"></div>
+      </div>
+
+      <!-- Estado: editar precio real (modo input) -->
+      <div id="real-price-edit" class="hidden">
+        <p class="text-xs mb-2" style="color:var(--text-muted); font-family:'JetBrains Mono',monospace; letter-spacing:0.08em;">PRECIO REAL DE VENTA (COP)</p>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="number" class="input-field" id="inp-real-price" placeholder="Ingresa el precio que cobraste" min="0" style="flex:1;"
+            onkeydown="if(event.key==='Enter') applyRealPrice()">
+          <button class="btn-primary" style="width:auto; font-size:13px; padding:10px 16px; flex-shrink:0;" onclick="applyRealPrice()">Aplicar</button>
+          <button class="btn-ghost" style="font-size:12px; padding:10px 12px; flex-shrink:0;" onclick="cancelRealPriceEdit()">✕</button>
+        </div>
+        <p class="text-xs mt-2" style="color:var(--text-muted)">Si vendiste a un precio diferente, la ganancia se ajusta automáticamente. Los costos (filamento, energía, ROI) no cambian.</p>
+      </div>
+    </div>
+
+    <!-- DESGLOSE -->
+    <div class="hidden mt-2 animate-up" id="breakdown-panel">
+      <div style="background: var(--bg-elevated); border-radius: 10px; padding: 16px; border: 1px solid var(--border-dim);">
+        <p class="font-display font-bold text-sm mb-3" style="color: var(--text-secondary); letter-spacing: 0.1em; text-transform: uppercase;">Desglose de Costos</p>
+        <div class="breakdown-row">
+          <span class="text-sm" style="color:var(--text-secondary)">Costo filamento real</span>
+          <span class="font-mono text-sm" id="bd-filament-real">$0</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="text-sm" style="color:var(--text-secondary)">Buffer 70% (fallas/pérdidas)</span>
+          <span class="font-mono text-sm" style="color:var(--amber)" id="bd-filament-buffer">$0</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="text-sm" style="color:var(--text-secondary)">Energía eléctrica base</span>
+          <span class="font-mono text-sm" id="bd-energy-base">$0</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="text-sm" style="color:var(--text-secondary)">Buffer energía 40% (demoras)</span>
+          <span class="font-mono text-sm" style="color:var(--amber)" id="bd-energy-buffer">$0</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="text-sm" style="color:var(--text-secondary)">Depreciación impresora (ROI)</span>
+          <span class="font-mono text-sm" id="bd-roi">$0</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="text-sm" style="color:var(--text-secondary)">Otros gastos</span>
+          <span class="font-mono text-sm" id="bd-extras">$0</span>
+        </div>
+        <div class="breakdown-row" style="border-top: 1px solid var(--border); margin-top: 4px; padding-top: 12px;">
+          <span class="text-sm font-bold" style="color:var(--text-secondary)">Costo total acumulado</span>
+          <span class="font-mono text-sm font-bold" id="bd-total-cost">$0</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="text-sm" id="bd-profit-label" style="color: var(--green)">✦ Ganancia neta</span>
+          <span class="font-mono text-sm font-bold" id="bd-profit" style="color: var(--green)">$0</span>
+        </div>
+        <div class="breakdown-row" style="border-top: 1px solid var(--amber); margin-top: 4px; padding-top: 12px;">
+          <span class="font-display font-bold" style="color: var(--amber); letter-spacing: 0.05em; text-transform: uppercase;">Precio de venta</span>
+          <span class="font-mono font-bold" style="color: var(--amber)" id="bd-price-final">$0</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-secondary w-full mt-3" onclick="toggleBreakdown()">Ver Desglose de Costos ▾</button>
+
+    <!-- GUARDAR COTIZACIÓN -->
+    <button class="btn-ghost w-full mt-3" onclick="saveQuote()">
+      <span style="display:flex; align-items:center; justify-content:center; gap:8px;">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 14H3a1 1 0 01-1-1V3a1 1 0 011-1h7l3 3v9a1 1 0 01-1 1z"/><path d="M5 2v3h5V2M5 10h6M5 12h4"/></svg>
+        Guardar en Alcancía
+      </span>
+    </button>
+  </div>
+
+</main>
+
+<!-- ALCANCÍA PANEL -->
+<div class="alcancia-panel card p-4" id="alcancia-panel">
+  <div class="flex items-center justify-between mb-4">
+    <h3 class="font-display font-bold text-base" style="letter-spacing:0.08em; color: var(--amber)">🏦 ALCANCÍA</h3>
+    <button class="btn-ghost text-xs py-1 px-2" onclick="resetAlcancia()">Reiniciar</button>
+  </div>
+
+  <!-- Energía -->
+  <div class="mb-4 p-3 rounded-lg" style="background: var(--bg-elevated); border: 1px solid var(--border-dim);">
+    <div class="flex items-center gap-2 mb-1">
+      <span>⚡</span>
+      <span class="font-display font-bold text-sm" style="letter-spacing:0.05em; color: var(--blue)">ENERGÍA</span>
+    </div>
+    <div class="font-mono text-lg font-bold" id="alc-energy">$0</div>
+    <p class="text-xs mt-1" style="color:var(--text-muted)">Acumulado para el recibo de luz</p>
+  </div>
+
+  <!-- Filamento -->
+  <div class="mb-4 p-3 rounded-lg" style="background: var(--bg-elevated); border: 1px solid var(--border-dim);">
+    <div class="flex items-center gap-2 mb-1">
+      <span>🧵</span>
+      <span class="font-display font-bold text-sm" style="letter-spacing:0.05em; color: #C084FC">FILAMENTO</span>
+    </div>
+    <div class="font-mono text-lg font-bold" id="alc-filament">$0</div>
+    <p class="text-xs mt-1" style="color:var(--text-muted)">Reposición de material (c/ buffer)</p>
+  </div>
+
+  <!-- Impresora -->
+  <div class="mb-4 p-3 rounded-lg" style="background: var(--bg-elevated); border: 1px solid var(--border-dim);">
+    <div class="flex items-center gap-2 mb-1">
+      <span>🖨️</span>
+      <span class="font-display font-bold text-sm" style="letter-spacing:0.05em; color: var(--amber)">IMPRESORA</span>
+    </div>
+    <div class="flex items-baseline gap-2">
+      <div class="font-mono text-lg font-bold" id="alc-printer">$0</div>
+      <span class="text-xs" style="color:var(--text-muted)">de $1.150.000</span>
+    </div>
+    <div class="progress-track mt-2 mb-1">
+      <div class="progress-fill" id="alc-printer-bar" style="width: 0%"></div>
+    </div>
+    <div class="flex justify-between text-xs" style="color:var(--text-muted)">
+      <span id="alc-printer-pct">0% recuperado</span>
+      <span id="alc-printer-left">Faltan $1.150.000</span>
+    </div>
+  </div>
+
+  <!-- Ganancia -->
+  <div class="p-3 rounded-lg" style="background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.2);">
+    <div class="flex items-center gap-2 mb-1">
+      <span>💰</span>
+      <span class="font-display font-bold text-sm" style="letter-spacing:0.05em; color: var(--green)">GANANCIA NETA</span>
+    </div>
+    <div class="font-mono text-lg font-bold" style="color: var(--green)" id="alc-profit">$0</div>
+    <p class="text-xs mt-1" style="color:var(--text-muted)">Dinero libre para ti</p>
+  </div>
+</div>
+
+<!-- ALCANCÍA BTN -->
+<button class="alcancia-btn" onclick="toggleAlcancia()" title="Alcancía">🏦</button>
+
+<!-- ====== MODAL FILAMENTO ====== -->
+<div class="modal-overlay" id="filament-modal">
+  <div class="modal-box p-6">
+    <div class="flex items-center justify-between mb-5">
+      <div>
+        <div class="section-tag mb-1">Configuración</div>
+        <h3 class="font-display font-bold text-xl" style="letter-spacing:0.05em">Nuevo Filamento</h3>
+      </div>
+      <button onclick="closeFilamentModal()" style="color: var(--text-muted); font-size: 22px; line-height:1; background: none; border:none; cursor:pointer; padding:4px 8px;">✕</button>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label>Nombre del filamento</label>
+        <input type="text" class="input-field" id="fil-name" placeholder="PLA, PETG, ABS…">
+      </div>
+      <div>
+        <label>Marca</label>
+        <input type="text" class="input-field" id="fil-brand" placeholder="Sunlu, Bambu, Creality…">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label>Peso del rollo (g)</label>
+          <input type="number" class="input-field" id="fil-weight" placeholder="1000" min="1">
+        </div>
+        <div>
+          <label>Precio (COP)</label>
+          <input type="number" class="input-field" id="fil-price" placeholder="45000" min="0">
+        </div>
+      </div>
+    </div>
+
+    <div class="flex gap-3 mt-6">
+      <button class="btn-ghost flex-1" onclick="closeFilamentModal()">Cancelar</button>
+      <button class="btn-primary flex-1" style="font-size:15px; padding:12px;" onclick="saveFilament()">Guardar Filamento</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE & STORAGE
+// ============================================================
+const ALCANCIA_META = 1150000;
+const ROI_PER_HOUR = 1277;
+const KWH_RATE = 900;
+const PRINTER_KW = 0.35;
+
+let filaments = JSON.parse(localStorage.getItem('pq_filaments') || '[]');
+let alcancia = JSON.parse(localStorage.getItem('pq_alcancia') || JSON.stringify({
+  energy: 0, filament: 0, printer: 0, profit: 0
+}));
+let lastCalc = null;
+let alcanciaOpen = false;
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  renderFilamentList();
+  renderFilamentSelect();
+  renderAlcancia();
+}
+
+// ============================================================
+// FORMAT CURRENCY
+// ============================================================
+function fmt(val) {
+  return '$ ' + Math.round(val).toLocaleString('es-CO');
+}
+
+// ============================================================
+// FILAMENT MODAL
+// ============================================================
+function openFilamentModal() {
+  document.getElementById('filament-modal').classList.add('open');
+  document.getElementById('fil-name').focus();
+}
+function closeFilamentModal() {
+  document.getElementById('filament-modal').classList.remove('open');
+  ['fil-name','fil-brand','fil-weight','fil-price'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+}
+function saveFilament() {
+  const name = document.getElementById('fil-name').value.trim();
+  const brand = document.getElementById('fil-brand').value.trim();
+  const weight = parseFloat(document.getElementById('fil-weight').value);
+  const price = parseFloat(document.getElementById('fil-price').value);
+
+  if (!name || !brand || !weight || !price) {
+    showToast('⚠ Completa todos los campos', true); return;
+  }
+
+  const fil = { id: Date.now(), name, brand, weight, price };
+  filaments.push(fil);
+  localStorage.setItem('pq_filaments', JSON.stringify(filaments));
+  renderFilamentList();
+  renderFilamentSelect();
+  closeFilamentModal();
+  showToast('✓ Filamento guardado');
+}
+function deleteFilament(id) {
+  filaments = filaments.filter(f => f.id !== id);
+  localStorage.setItem('pq_filaments', JSON.stringify(filaments));
+  renderFilamentList();
+  renderFilamentSelect();
+}
+
+function renderFilamentList() {
+  const list = document.getElementById('filament-list');
+  const msg = document.getElementById('no-filaments-msg');
+  if (filaments.length === 0) {
+    list.innerHTML = '<p class="text-sm text-center py-4" style="color:var(--text-muted); font-family:\'JetBrains Mono\', monospace;">Sin filamentos registrados</p>';
+    return;
+  }
+  list.innerHTML = filaments.map(f => `
+    <div class="filament-item">
+      <div>
+        <div style="font-family:'Rajdhani',sans-serif; font-weight:700; font-size:15px;">${f.name} <span class="badge">${f.brand}</span></div>
+        <div style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text-muted); margin-top:2px;">${f.weight}g · ${fmt(f.price)}</div>
+      </div>
+      <button class="btn-danger" onclick="deleteFilament(${f.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+function renderFilamentSelect() {
+  const sel = document.getElementById('sel-filament');
+  const prevVal = sel.value;
+  sel.innerHTML = '<option value="">— Selecciona un filamento —</option>';
+  filaments.forEach(f => {
+    const opt = document.createElement('option');
+    opt.value = f.id;
+    opt.textContent = `${f.name} (${f.brand}) — ${f.weight}g / ${fmt(f.price)}`;
+    sel.appendChild(opt);
+  });
+  if (prevVal) sel.value = prevVal;
+}
+
+// ============================================================
+// CALCULATE
+// ============================================================
+function calculate() {
+  const filId = document.getElementById('sel-filament').value;
+  const grams = parseFloat(document.getElementById('inp-grams').value) || 0;
+  const hours = parseFloat(document.getElementById('inp-hours').value) || 0;
+  const minutes = parseFloat(document.getElementById('inp-minutes').value) || 0;
+  const seconds = parseFloat(document.getElementById('inp-seconds').value) || 0;
+  const extras = parseFloat(document.getElementById('inp-extras').value) || 0;
+
+  if (!filId) { showToast('⚠ Selecciona un filamento', true); return; }
+  if (!grams) { showToast('⚠ Ingresa los gramos usados', true); return; }
+
+  const fil = filaments.find(f => f.id == filId);
+  if (!fil) { showToast('⚠ Filamento no encontrado', true); return; }
+
+  // Tiempo total en horas decimales
+  const totalHours = hours + minutes / 60 + seconds / 3600;
+  if (totalHours === 0) { showToast('⚠ Ingresa el tiempo de impresión', true); return; }
+
+  // Costo filamento base
+  const filCostBase = (fil.price / fil.weight) * grams;
+  // Con buffer 70%
+  const filCostBuffer = filCostBase * 0.70;
+  const filCostTotal = filCostBase + filCostBuffer;
+
+  // Energía
+  const energyCostBase = totalHours * PRINTER_KW * KWH_RATE;
+  const energyCostBuffer = energyCostBase * 0.40;
+  const energyCostTotal = energyCostBase + energyCostBuffer;
+
+  // ROI
+  const roiCost = totalHours * ROI_PER_HOUR;
+
+  // Costo total acumulado
+  const totalCost = filCostTotal + energyCostTotal + roiCost + extras;
+
+  // Ganancia
+  const profit = 7000 + totalCost * 0.80;
+
+  // Precio final
+  const finalPrice = totalCost + profit;
+
+  lastCalc = { filCostBase, filCostBuffer, filCostTotal, energyCostBase, energyCostBuffer, energyCostTotal, roiCost, extras, totalCost, profit, finalPrice, realPrice: null };
+
+  // Mostrar resultado
+  document.getElementById('result-final-price').textContent = fmt(finalPrice);
+  document.getElementById('bd-filament-real').textContent = fmt(filCostBase);
+  document.getElementById('bd-filament-buffer').textContent = fmt(filCostBuffer);
+  document.getElementById('bd-energy-base').textContent = fmt(energyCostBase);
+  document.getElementById('bd-energy-buffer').textContent = fmt(energyCostBuffer);
+  document.getElementById('bd-roi').textContent = fmt(roiCost);
+  document.getElementById('bd-extras').textContent = fmt(extras);
+  document.getElementById('bd-total-cost').textContent = fmt(totalCost);
+  document.getElementById('bd-profit').textContent = fmt(profit);
+  document.getElementById('bd-price-final').textContent = fmt(finalPrice);
+
+  // Reset panel precio real
+  document.getElementById('real-price-value').textContent = '—';
+  document.getElementById('real-price-value').style.color = 'var(--text-primary)';
+  document.getElementById('real-profit-badge').classList.add('hidden');
+  document.getElementById('real-price-diff-note').classList.add('hidden');
+  document.getElementById('real-price-edit').classList.add('hidden');
+  document.getElementById('real-price-display').classList.remove('hidden');
+  document.getElementById('inp-real-price').value = '';
+  // Reset desglose profit color
+  document.getElementById('bd-profit').style.color = 'var(--green)';
+  document.getElementById('bd-profit-label').style.color = 'var(--green)';
+  document.getElementById('bd-profit-label').textContent = '✦ Ganancia neta';
+
+  const rs = document.getElementById('result-section');
+  rs.classList.remove('hidden');
+  rs.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ============================================================
+// TOGGLE BREAKDOWN
+// ============================================================
+function toggleBreakdown() {
+  const panel = document.getElementById('breakdown-panel');
+  const btn = document.querySelector('[onclick="toggleBreakdown()"]');
+  if (panel.classList.contains('hidden')) {
+    panel.classList.remove('hidden');
+    btn.textContent = 'Ocultar Desglose ▴';
+  } else {
+    panel.classList.add('hidden');
+    btn.textContent = 'Ver Desglose de Costos ▾';
+  }
+}
+
+// ============================================================
+// PRECIO REAL DE VENTA
+// ============================================================
+function openRealPriceEdit() {
+  document.getElementById('real-price-edit').classList.remove('hidden');
+  document.getElementById('real-price-display').classList.add('hidden');
+  const inp = document.getElementById('inp-real-price');
+  if (lastCalc && lastCalc.realPrice !== null) {
+    inp.value = Math.round(lastCalc.realPrice);
+  }
+  inp.focus();
+}
+
+function cancelRealPriceEdit() {
+  document.getElementById('real-price-edit').classList.add('hidden');
+  document.getElementById('real-price-display').classList.remove('hidden');
+}
+
+function applyRealPrice() {
+  if (!lastCalc) return;
+  const val = parseFloat(document.getElementById('inp-real-price').value);
+  if (isNaN(val) || val < 0) { showToast('⚠ Ingresa un precio válido', true); return; }
+
+  // Ganancia ajustada = precio real - costos fijos (sin ganancia original)
+  const adjustedProfit = val - lastCalc.totalCost;
+  lastCalc.realPrice = val;
+  lastCalc.adjustedProfit = adjustedProfit;
+
+  // Actualizar display precio real
+  const priceVal = document.getElementById('real-price-value');
+  priceVal.textContent = fmt(val);
+
+  const diff = val - lastCalc.finalPrice;
+  const badge = document.getElementById('real-profit-badge');
+  const note = document.getElementById('real-price-diff-note');
+
+  if (Math.abs(diff) < 1) {
+    // Mismo precio
+    priceVal.style.color = 'var(--text-primary)';
+    badge.classList.add('hidden');
+    note.classList.add('hidden');
+  } else if (diff < 0) {
+    // Vendió más barato
+    priceVal.style.color = adjustedProfit < 0 ? 'var(--red)' : 'var(--amber)';
+    badge.style.background = 'rgba(239,68,68,0.1)';
+    badge.style.border = '1px solid rgba(239,68,68,0.3)';
+    badge.style.color = 'var(--red)';
+    badge.textContent = '▼ ' + fmt(Math.abs(diff)) + ' menos';
+    badge.classList.remove('hidden');
+    note.classList.remove('hidden');
+    if (adjustedProfit < 0) {
+      note.style.color = 'var(--red)';
+      note.textContent = '⚠ Vendiste por debajo del costo total. Pérdida neta de ' + fmt(Math.abs(adjustedProfit));
+    } else {
+      note.style.color = 'var(--text-muted)';
+      note.textContent = 'Ganancia reducida vs. el precio sugerido.';
+    }
+  } else {
+    // Vendió más caro
+    priceVal.style.color = 'var(--green)';
+    badge.style.background = 'rgba(16,185,129,0.1)';
+    badge.style.border = '1px solid rgba(16,185,129,0.3)';
+    badge.style.color = 'var(--green)';
+    badge.textContent = '▲ ' + fmt(diff) + ' más';
+    badge.classList.remove('hidden');
+    note.classList.remove('hidden');
+    note.style.color = 'var(--green)';
+    note.textContent = '¡Excelente! Ganancia extra vs. el precio sugerido.';
+  }
+
+  // Actualizar desglose con ganancia ajustada
+  const profitEl = document.getElementById('bd-profit');
+  const profitLabel = document.getElementById('bd-profit-label');
+  const priceFinalEl = document.getElementById('bd-price-final');
+
+  profitEl.textContent = fmt(adjustedProfit);
+  priceFinalEl.textContent = fmt(val);
+
+  if (adjustedProfit < 0) {
+    profitEl.style.color = 'var(--red)';
+    profitLabel.style.color = 'var(--red)';
+    profitLabel.textContent = '✦ Ganancia neta (pérdida)';
+  } else if (val > lastCalc.finalPrice) {
+    profitEl.style.color = 'var(--green)';
+    profitLabel.style.color = 'var(--green)';
+    profitLabel.textContent = '✦ Ganancia neta (ajustada ▲)';
+  } else {
+    profitEl.style.color = adjustedProfit > 0 ? 'var(--amber)' : 'var(--red)';
+    profitLabel.style.color = profitEl.style.color;
+    profitLabel.textContent = '✦ Ganancia neta (ajustada)';
+  }
+
+  cancelRealPriceEdit();
+  showToast('✓ Precio real aplicado');
+}
+
+// ============================================================
+// SAVE QUOTE TO ALCANCÍA
+// ============================================================
+function saveQuote() {
+  if (!lastCalc) { showToast('⚠ Primero calcula un precio', true); return; }
+
+  // Usar ganancia ajustada si el usuario cambió el precio real, sino la calculada
+  const profitToSave = (lastCalc.realPrice !== null && lastCalc.adjustedProfit !== undefined)
+    ? lastCalc.adjustedProfit
+    : lastCalc.profit;
+
+  // Sumar a alcancía con tope en impresora
+  alcancia.energy += lastCalc.energyCostTotal;
+  alcancia.filament += lastCalc.filCostTotal;
+  const remaining = ALCANCIA_META - alcancia.printer;
+  if (remaining > 0) {
+    alcancia.printer = Math.min(ALCANCIA_META, alcancia.printer + lastCalc.roiCost);
+  }
+  alcancia.profit += profitToSave;
+
+  localStorage.setItem('pq_alcancia', JSON.stringify(alcancia));
+  renderAlcancia();
+
+  const usedRealPrice = lastCalc.realPrice !== null;
+  showToast(usedRealPrice ? '✓ Guardado con precio real aplicado' : '✓ Cotización guardada en Alcancía');
+  lastCalc = null;
+
+  // Reset form
+  document.getElementById('inp-grams').value = '';
+  document.getElementById('inp-hours').value = '';
+  document.getElementById('inp-minutes').value = '';
+  document.getElementById('inp-seconds').value = '';
+  document.getElementById('inp-extras').value = '';
+  document.getElementById('result-section').classList.add('hidden');
+  document.getElementById('breakdown-panel').classList.add('hidden');
+}
+
+// ============================================================
+// ALCANCÍA
+// ============================================================
+function toggleAlcancia() {
+  alcanciaOpen = !alcanciaOpen;
+  document.getElementById('alcancia-panel').classList.toggle('open', alcanciaOpen);
+}
+
+function renderAlcancia() {
+  document.getElementById('alc-energy').textContent = fmt(alcancia.energy);
+  document.getElementById('alc-filament').textContent = fmt(alcancia.filament);
+  document.getElementById('alc-profit').textContent = fmt(alcancia.profit);
+
+  const printer = Math.min(alcancia.printer, ALCANCIA_META);
+  const pct = (printer / ALCANCIA_META) * 100;
+  const left = ALCANCIA_META - printer;
+
+  document.getElementById('alc-printer').textContent = fmt(printer);
+  document.getElementById('alc-printer-bar').style.width = pct.toFixed(1) + '%';
+  document.getElementById('alc-printer-pct').textContent = pct.toFixed(1) + '% recuperado';
+  document.getElementById('alc-printer-left').textContent = left > 0 ? 'Faltan ' + fmt(left) : '✓ META ALCANZADA';
+}
+
+function resetAlcancia() {
+  if (!confirm('¿Reiniciar toda la alcancía? Esto borrará los datos acumulados.')) return;
+  alcancia = { energy: 0, filament: 0, printer: 0, profit: 0 };
+  localStorage.setItem('pq_alcancia', JSON.stringify(alcancia));
+  renderAlcancia();
+  showToast('✓ Alcancía reiniciada');
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = isError ? 'var(--red)' : 'var(--green)';
+  t.style.color = isError ? 'var(--red)' : 'var(--green)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// Close modal on overlay click
+document.getElementById('filament-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeFilamentModal();
+});
+
+// Keyboard: Escape closes modal
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeFilamentModal();
+});
+
+// ============================================================
+init();
+</script>
+</body>
+</html>
